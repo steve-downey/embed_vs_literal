@@ -1,0 +1,5 @@
+{
+  "name": "embed-bench",
+  "image": "gcc:16",
+  "postCreateCommand": "apt-get update && apt-get install -y bc"
+}
