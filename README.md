@@ -96,27 +96,6 @@ Time variable                                  wall           GGC
  TOTAL                              :   0.04        10068k
 ```
 
-The bottleneck is clear: 64% of wall time in "constant expression evaluation"
-for the `#embed` variant (0.15s of 0.24s).  The literal variant spends nearly
-all time in parsing with no constexpr eval at all.  Memory usage is also 3.5×
-higher (35M vs 10M GGC).
-
-## Context
-
-The [beman.transcode](https://github.com/bemanproject/transcode) library ships
-~30 WHATWG encoding tables as `constexpr char32_t` arrays, the largest being
-Big5 at 19782 entries.  We wanted to use `#embed` to replace the source literals
-and shrink the headers, but observed significantly longer compile times with the
-`#embed`-plus-constexpr-conversion pattern on GCC.
-
-The two files isolate the question:
-
-1. **Literal** (`big5_literal.cpp`) — parser reads hex tokens, no constexpr eval.
-2. **Byte embed + conversion** (`big5_embed.cpp`) — compiler `#embed`s 79128
-   bytes, then a `constexpr` function loops over them to produce 19782 char32_t.
-   This is the only option when the table element type does not match the
-   `#embed` element type.
-
 ## License
 
 BSD-0 (Zero-Clause BSD)
